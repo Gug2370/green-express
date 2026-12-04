@@ -17,7 +17,9 @@ green express/
 ├── Design/
 │   ├── README.md
 │   ├── ER-Diagram.md
-│   └── green-express-wireframe.html
+│   ├── ER-Diagram.svg
+│   ├── green-express-mockup.html
+│   └── green-express-wireframe.pdf
 ├── Implementation/
 │   ├── backend/
 │   │   ├── database.sql

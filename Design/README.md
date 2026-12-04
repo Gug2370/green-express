@@ -1,8 +1,12 @@
 # Design
 
-## Clickable wireframe
+## Clickable mockup
 
-The standalone preview is available in [green-express-wireframe.html](green-express-wireframe.html). It demonstrates the page layout and interactions.
+The styled, interactive mockup is available in [green-express-mockup.html](green-express-mockup.html). It demonstrates the intended visual appearance and clickable flows.
+
+## Figma wireframe
+
+The wireframe is available as a [PDF export](green-express-wireframe.pdf) and as the [published Figma community file](https://www.figma.com/community/file/1710729694512342739/green-express-wireframe-design).
 
 ## Database design
 
