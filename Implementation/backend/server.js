@@ -173,7 +173,12 @@ app.post("/api/shipments", verifyToken, async (req, res) => {
   const [services] = await db.query("SELECT * FROM services WHERE id = ?", [s.service_id]);
   if (services.length === 0) return res.status(400).json({ message: "Please choose a service." });
   const service = services[0];
-  const price = Number(service.price);
+  const basePrice = Number(service.base_price);
+  const pricePerKg = Number(service.price_per_kg);
+  if (!Number.isFinite(basePrice) || !Number.isFinite(pricePerKg) || basePrice < 0 || pricePerKg < 0) {
+    return res.status(500).json({ message: "Pricing is unavailable for this service." });
+  }
+  const price = Number((basePrice + pricePerKg * weight).toFixed(2));
 
   const trackingNumber = makeTrackingNumber();
   await withTransaction(async (connection) => {

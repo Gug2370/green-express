@@ -16,16 +16,17 @@ CREATE TABLE users (
   CONSTRAINT chk_users_role CHECK (role IN ('customer', 'admin'))
 );
 
--- Delivery services and their prices (NPR)
+-- Delivery services and their base prices and per-kg rates
 CREATE TABLE services (
   id            INT AUTO_INCREMENT PRIMARY KEY,
   name          VARCHAR(100) NOT NULL,
   type          VARCHAR(20)  NOT NULL,         -- 'Domestic' or 'International'
   description   VARCHAR(255),
-  price         DECIMAL(10,2) NOT NULL,
+  base_price    DECIMAL(10,2) NOT NULL,
+  price_per_kg  DECIMAL(10,2) NOT NULL,
   delivery_days VARCHAR(30)  NOT NULL,
   CONSTRAINT chk_services_type CHECK (type IN ('Domestic', 'International')),
-  CONSTRAINT chk_services_price CHECK (price >= 0)
+  CONSTRAINT chk_services_price CHECK (base_price >= 0 AND price_per_kg >= 0)
 );
 
 -- One row for every parcel that is booked
@@ -78,10 +79,12 @@ CREATE TABLE messages (
   INDEX idx_messages_created (created_at)
 );
 
--- Fixed service prices (NPR) used for pricing and shipment booking.
-INSERT INTO services (name, type, description, price, delivery_days) VALUES
-('Domestic',      'Domestic',      'Door-to-door delivery within the country.',       150,  '2-4 working days'),
-('International', 'International', 'Door-to-door delivery between countries.',      2500,  '7-12 working days');
+-- Base price and per-kg rate for the four delivery services.
+INSERT INTO services (name, type, description, base_price, price_per_kg, delivery_days) VALUES
+('Domestic Standard',      'Domestic',      'Door-to-door delivery within the same country.',                       150,   60,  '2-4 working days'),
+('Domestic Express',       'Domestic',      'Next-day delivery between major cities.',                              250,   90,  '1-2 working days'),
+('International Economy',  'International', 'Affordable worldwide delivery for parcels that can wait.',            2500, 900,  '7-12 working days'),
+('International Priority', 'International', 'Fast worldwide delivery with priority customs clearance.',            3800, 1400, '3-6 working days');
 
 -- One admin account is supplied so the admin page can be used immediately.
 -- Login: gurungdipen@gmail.com / admin123

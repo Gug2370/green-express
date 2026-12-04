@@ -19,7 +19,7 @@ function Prices() {
       <div className="page-intro">
         <p className="kicker">Services and prices</p>
         <h1>Know the price before you book.</h1>
-        <p className="lead">Each service has a fixed price and an estimated delivery window.</p>
+        <p className="lead">Each service has a base price plus a per-kg rate. The total depends on parcel weight.</p>
       </div>
       {error && <p className="notice notice-error" role="alert">{error}</p>}
       <div className="service-grid">
@@ -28,7 +28,8 @@ function Prices() {
             <span className="service-type">{service.type}</span>
             <h2>{service.name}</h2>
             <p className="service-description">{service.description}</p>
-            <p className="service-price">{formatPrice(service.price)}</p>
+            <p className="service-price">{formatPrice(service.base_price)}</p>
+            <p className="muted">Base price + {formatPrice(service.price_per_kg)} per kg</p>
             <p className="muted">Estimated delivery: {service.delivery_days}</p>
             <Link className="btn" to={"/book?service=" + service.id}>Book this service</Link>
           </article>

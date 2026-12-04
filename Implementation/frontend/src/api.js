@@ -13,7 +13,19 @@ export function errorMessage(err) {
 }
 
 export function formatPrice(amount) {
-  return "NPR " + Number(amount).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return "Price unavailable";
+  return value.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+export function estimatePrice(service, weight) {
+  const basePrice = Number(service?.base_price);
+  const pricePerKg = Number(service?.price_per_kg);
+  const parcelWeight = Number(weight);
+  if (![basePrice, pricePerKg, parcelWeight].every(Number.isFinite) || basePrice < 0 || pricePerKg < 0 || parcelWeight <= 0) {
+    return null;
+  }
+  return Number((basePrice + pricePerKg * parcelWeight).toFixed(2));
 }
 
 export function formatDate(date) {

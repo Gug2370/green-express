@@ -37,7 +37,7 @@ function Home() {
             <p className="kicker">Door-to-door parcel delivery</p>
             <h1 className="hero-title">A simpler way to send what matters.</h1>
             <p className="hero-text">
-              Send parcels domestically or internationally with a clear fixed price, pickup details, and tracking updates in one place.
+              Send parcels domestically or internationally with a base price, a per-kg rate, pickup details, and tracking updates in one place.
             </p>
             <div className="hero-actions">
               <Link to="/book" className="btn">Book a shipment</Link>
@@ -102,9 +102,9 @@ function Home() {
         <div className="section-heading">
           <div>
             <p className="kicker">Delivery options</p>
-            <h2>One clear price per service.</h2>
+            <h2>Clear prices for every service.</h2>
           </div>
-          <p>Choose the route that fits your parcel. Delivery times and prices come from the service list.</p>
+          <p>Compare each base price, per-kg rate, and estimated delivery time.</p>
         </div>
         {serviceError && <p className="notice notice-error" role="alert">{serviceError}</p>}
         <div className="service-grid">
@@ -113,7 +113,8 @@ function Home() {
               <span className="service-type">{service.type}</span>
               <h3>{service.name}</h3>
               <p className="service-description">{service.description}</p>
-              <p className="service-price">{formatPrice(service.price)}</p>
+              <p className="service-price">{formatPrice(service.base_price)}</p>
+              <p className="muted">Base price + {formatPrice(service.price_per_kg)} per kg</p>
               <p className="muted">{service.delivery_days}</p>
               <Link className="service-link" to={"/book?service=" + service.id}>Choose this service →</Link>
             </article>
@@ -130,7 +131,7 @@ function Home() {
           <ol className="steps">
             <li>
               <h3>Book online</h3>
-              <p>Choose a service, add parcel and address details, and see the fixed price before confirming.</p>
+              <p>Choose a service, enter parcel details, and see the weight-based price estimate before confirming.</p>
             </li>
             <li>
               <h3>We pick it up</h3>

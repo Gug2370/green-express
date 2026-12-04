@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import api, { errorMessage, formatPrice } from "../api.js";
+import api, { errorMessage, estimatePrice, formatPrice } from "../api.js";
 
 function BookShipment({ user }) {
   const [searchParams] = useSearchParams();
@@ -35,7 +35,7 @@ function BookShipment({ user }) {
   }
 
   const service = services.find((item) => item.id === Number(form.service_id));
-  const price = service ? Number(service.price) : null;
+  const price = service ? estimatePrice(service, form.weight) : null;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -54,7 +54,7 @@ function BookShipment({ user }) {
       <div className="page-intro">
         <p className="kicker">New booking</p>
         <h1>Book a shipment.</h1>
-        <p className="lead">Add parcel, sender, and receiver details. The fixed service price is shown before you submit.</p>
+        <p className="lead">Add parcel, sender, and receiver details. Your price estimate updates with the parcel weight.</p>
       </div>
       {error && <p className="notice notice-error" role="alert">{error}</p>}
       <form className="book-form" onSubmit={handleSubmit}>
@@ -69,7 +69,7 @@ function BookShipment({ user }) {
           <input id="booking-weight" name="weight" type="number" step="0.1" min="0.1" max="70" value={form.weight} onChange={handleChange} required />
           <label htmlFor="booking-description">Parcel contents</label>
           <input id="booking-description" name="description" value={form.description} onChange={handleChange} placeholder="For example, books or documents" required />
-          <p className="price-preview">Fixed price: <strong>{service ? formatPrice(price) : "choose a service"}</strong></p>
+          <p className="price-preview">Estimated price: <strong>{price === null ? (service ? "enter weight" : "choose a service") : formatPrice(price)}</strong>{service && <span className="muted">{formatPrice(service.base_price)} base + {formatPrice(service.price_per_kg)} per kg</span>}</p>
         </fieldset>
 
         <fieldset className="card form">

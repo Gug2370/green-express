@@ -4,7 +4,7 @@ A courier service website built with React, Express, Node.js, and MySQL.
 
 ## Features
 
-- Browse Domestic and International services with fixed prices.
+- Compare four Domestic and International services with base prices and per-kg rates.
 - Track shipments and view their status history.
 - Register and log in as a customer to book and manage shipments.
 - Use the admin page to update parcel status and review contact messages.
@@ -38,9 +38,9 @@ green express/
 
 ## Database setup
 
-Run `Implementation/backend/database.sql` in MySQL Workbench or phpMyAdmin for a fresh setup. It creates the `green_express` database, its tables, foreign key relationships, validation constraints, indexes, two delivery services with fixed prices, and one admin account. Customer, shipment, tracking, and message records are added through the app. This script drops and recreates that database, so do not run it over data you need to keep.
+Run `Implementation/backend/database.sql` in MySQL Workbench or phpMyAdmin for a fresh setup. It creates the `green_express` database, its tables, foreign key relationships, validation constraints, indexes, four delivery services with base prices and per-kg rates, and one admin account. Customer, shipment, tracking, and message records are added through the app. This script drops and recreates that database, so do not run it over data you need to keep.
 
-The main entities are users, services, shipments, shipment tracking history, and contact messages. Each service has one fixed price; the selected service price is saved on a new shipment. Primary and foreign keys connect related records. Shipment and tracking updates in the API use database transactions so the current parcel status stays consistent with its history.
+The main entities are users, services, shipments, shipment tracking history, and contact messages. Each service has a base price and a per-kg rate; the weight-based estimate is saved on a new shipment. Primary and foreign keys connect related records. Shipment and tracking updates in the API use database transactions so the current parcel status stays consistent with its history.
 
 ## Start the backend
 
