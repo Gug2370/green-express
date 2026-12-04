@@ -6,16 +6,16 @@ function Footer() {
       <div className="container footer-inner">
         <div>
           <p className="footer-logo">Green Express</p>
-          <p>New York, USA · London, UK · Tokyo, Japan</p>
-          <p>+821010022323 | greenexpress@example.com</p>
+          <p>Domestic and international parcel delivery.</p>
+          <p>Book online, pay at pickup, and follow status updates.</p>
         </div>
-        <div className="footer-links">
+        <nav className="footer-links" aria-label="Footer navigation">
           <Link to="/track">Track a parcel</Link>
-          <Link to="/prices">Prices</Link>
+          <Link to="/prices">Service prices</Link>
           <Link to="/contact">Contact</Link>
-        </div>
+        </nav>
       </div>
-      <p className="container footer-note">Built with React, Express, Node.js and MySQL.</p>
+      <p className="container footer-note">Green Express shipment and tracking service.</p>
     </footer>
   );
 }

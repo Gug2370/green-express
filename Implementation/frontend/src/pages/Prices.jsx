@@ -1,32 +1,41 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api, { errorMessage, formatPrice } from "../api.js";
 
 function Prices() {
   const [services, setServices] = useState([]);
-  const [serviceId, setServiceId] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.get("/services").then((res) => setServices(res.data)).catch((err) => setError(errorMessage(err)));
+    let ignore = false;
+    api.get("/services")
+      .then((res) => { if (!ignore) setServices(res.data); })
+      .catch((err) => { if (!ignore) setError(errorMessage(err)); });
+    return () => { ignore = true; };
   }, []);
 
-  const service = services.find((item) => String(item.id) === serviceId);
-  const price = service ? Number(service.price) : null;
-
   return (
-    <div className="container page small-page">
-      <h1>Service prices</h1>
-      <p className="lead">Choose a service to see its fixed price.</p>
-      <section className="card form">
-        <label>Delivery service
-          <select value={serviceId} onChange={(e) => setServiceId(e.target.value)} required>
-            <option value="">Choose a service</option>
-            {services.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
-          </select>
-        </label>
-        {error && <p className="error">{error}</p>}
-        {price !== null && <div className="price-result"><span>Fixed price</span><strong>{formatPrice(price)}</strong></div>}
-      </section>
+    <div className="container page">
+      <div className="page-intro">
+        <p className="kicker">Services and prices</p>
+        <h1>Know the price before you book.</h1>
+        <p className="lead">Each service has a fixed price and an estimated delivery window.</p>
+      </div>
+      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      <div className="service-grid">
+        {services.map((service) => (
+          <article className="service" key={service.id}>
+            <span className="service-type">{service.type}</span>
+            <h2>{service.name}</h2>
+            <p className="service-description">{service.description}</p>
+            <p className="service-price">{formatPrice(service.price)}</p>
+            <p className="muted">Estimated delivery: {service.delivery_days}</p>
+            <Link className="btn" to={"/book?service=" + service.id}>Book this service</Link>
+          </article>
+        ))}
+      </div>
+      {!services.length && !error && <p className="muted">Loading service prices…</p>}
+      <p className="muted">Payment is made in cash when the courier picks up your parcel.</p>
     </div>
   );
 }

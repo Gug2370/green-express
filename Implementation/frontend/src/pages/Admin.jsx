@@ -4,23 +4,23 @@ import api, { errorMessage, formatDate, formatPrice } from "../api.js";
 
 const STATUSES = ["Booked", "Picked up", "In transit", "Out for delivery", "Delivered", "Cancelled"];
 
-// One row of the shipments table, with its own status form
 function ShipmentRow({ shipment, onUpdated }) {
   const [status, setStatus] = useState(shipment.status);
   const [location, setLocation] = useState("");
+  const [error, setError] = useState("");
 
   async function updateStatus() {
     if (!location.trim()) {
-      alert("Please enter the location, for example: New York Sorting Hub, USA.");
+      setError("Enter the parcel's current location.");
       return;
     }
+    setError("");
     try {
-      const res = await api.put("/admin/shipments/" + shipment.id + "/status", { status, location });
-      alert(shipment.tracking_number + ": " + res.data.message);
+      const response = await api.put("/admin/shipments/" + shipment.id + "/status", { status, location });
       setLocation("");
-      onUpdated();
+      onUpdated(response.data.message);
     } catch (err) {
-      alert(errorMessage(err));
+      setError(errorMessage(err));
     }
   }
 
@@ -31,16 +31,15 @@ function ShipmentRow({ shipment, onUpdated }) {
       <td>{shipment.from_city} to {shipment.to_city}</td>
       <td>{shipment.service_name}</td>
       <td>{formatPrice(shipment.price)}</td>
-      <td>
-        <span className={"status status-" + shipment.status.replaceAll(" ", "-").toLowerCase()}>{shipment.status}</span>
-      </td>
+      <td><span className={"status status-" + shipment.status.replaceAll(" ", "-").toLowerCase()}>{shipment.status}</span></td>
       <td>
         <div className="update-form">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="New status">
-            {STATUSES.map((s) => <option key={s}>{s}</option>)}
+          <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label={"New status for " + shipment.tracking_number}>
+            {STATUSES.map((item) => <option key={item}>{item}</option>)}
           </select>
-          <input placeholder="Location" value={location} onChange={(e) => setLocation(e.target.value)} aria-label="Location" />
-          <button className="btn btn-small" onClick={updateStatus}>Update</button>
+          <input value={location} onChange={(event) => { setLocation(event.target.value); setError(""); }} aria-label={"Location for " + shipment.tracking_number} placeholder="Current location" />
+          <button type="button" className="btn btn-small" onClick={updateStatus}>Save update</button>
+          {error && <span className="error" role="alert">{error}</span>}
         </div>
       </td>
     </tr>
@@ -50,57 +49,65 @@ function ShipmentRow({ shipment, onUpdated }) {
 function Admin() {
   const [shipments, setShipments] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
-  function loadData() {
-    api.get("/admin/shipments").then((res) => setShipments(res.data)).catch((err) => alert(errorMessage(err)));
-    api.get("/admin/messages").then((res) => setMessages(res.data)).catch(() => {});
+  async function loadData(message = "") {
+    setError("");
+    setNotice(message);
+    try {
+      const [shipmentResponse, messageResponse] = await Promise.all([
+        api.get("/admin/shipments"),
+        api.get("/admin/messages"),
+      ]);
+      setShipments(shipmentResponse.data);
+      setMessages(messageResponse.data);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   }
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useEffect(() => { loadData(); }, []);
 
   return (
     <div className="container page">
-      <h1>Admin panel</h1>
-
-      <div className="stats">
-        <div><strong>{shipments.length}</strong> shipments</div>
-        <div><strong>{shipments.filter((s) => s.status === "Delivered").length}</strong> delivered</div>
-        <div><strong>{messages.length}</strong> messages</div>
+      <div className="page-intro">
+        <p className="kicker">Operations</p>
+        <h1>Admin panel.</h1>
+        <p className="lead">Review shipment activity, record status and location updates, and read contact messages.</p>
       </div>
 
-      <h2>All shipments</h2>
+      <div className="stats">
+        <div><strong>{shipments.length}</strong> total shipments</div>
+        <div><strong>{shipments.filter((shipment) => shipment.status === "Delivered").length}</strong> delivered</div>
+        <div><strong>{messages.length}</strong> contact messages</div>
+      </div>
+
+      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      {notice && <p className="notice notice-success" role="status">{notice}</p>}
+      <div className="section-heading">
+        <h2>All shipments</h2>
+        <button type="button" className="btn btn-small btn-outline" onClick={() => loadData()}>Refresh</button>
+      </div>
       <div className="table-scroll">
         <table className="table">
-          <thead>
-            <tr>
-              <th>Tracking number</th>
-              <th>Customer</th>
-              <th>Route</th>
-              <th>Service</th>
-              <th>Price</th>
-              <th>Status</th>
-              <th>Change status</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Tracking number</th><th>Customer</th><th>Route</th><th>Service</th><th>Price</th><th>Status</th><th>Record an update</th></tr></thead>
           <tbody>
-            {shipments.map((s) => (
-              <ShipmentRow key={s.id + s.status} shipment={s} onUpdated={loadData} />
+            {shipments.map((shipment) => (
+              <ShipmentRow key={shipment.id} shipment={shipment} onUpdated={(message) => loadData(message)} />
             ))}
           </tbody>
         </table>
       </div>
+      {!shipments.length && !error && <p className="muted">No shipments have been booked yet.</p>}
 
-      <h2>Messages from the contact form</h2>
-      {messages.map((m) => (
-        <div className="card message" key={m.id}>
-          <p>
-            <strong>{m.name}</strong> ({m.email}) <span className="muted">{formatDate(m.created_at)}</span>
-          </p>
-          <p>{m.message}</p>
-        </div>
-      ))}
+      <h2>Contact messages</h2>
+      {messages.length ? messages.map((message) => (
+        <article className="card message" key={message.id}>
+          <p><strong>{message.name}</strong> · {message.email} <span className="muted">{formatDate(message.created_at)}</span></p>
+          <p>{message.message}</p>
+        </article>
+      )) : <p className="muted">No contact messages yet.</p>}
     </div>
   );
 }

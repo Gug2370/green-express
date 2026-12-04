@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api, { errorMessage, formatPrice } from "../api.js";
 
 function BookShipment({ user }) {
+  const [searchParams] = useSearchParams();
   const [services, setServices] = useState([]);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
-    service_id: "",
+    service_id: searchParams.get("service") || "",
     weight: "",
     description: "",
     sender_name: user.name,
@@ -20,97 +22,81 @@ function BookShipment({ user }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    api.get("/services").then((res) => setServices(res.data));
+    let ignore = false;
+    api.get("/services")
+      .then((response) => { if (!ignore) setServices(response.data); })
+      .catch((err) => { if (!ignore) setError(errorMessage(err)); });
+    return () => { ignore = true; };
   }, []);
 
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  function handleChange(event) {
+    setForm({ ...form, [event.target.name]: event.target.value });
+    setError("");
   }
 
-  // Show the selected service's fixed price; the backend uses the same database value.
-  const service = services.find((s) => s.id === Number(form.service_id));
+  const service = services.find((item) => item.id === Number(form.service_id));
   const price = service ? Number(service.price) : null;
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
     try {
-      const res = await api.post("/shipments", form);
-      alert(res.data.message + "\nPrice: " + formatPrice(res.data.price) + " (pay the courier at pickup)");
+      const response = await api.post("/shipments", form);
+      alert(response.data.message + "\nPrice: " + formatPrice(response.data.price) + " (pay the courier at pickup)");
       navigate("/my-shipments");
     } catch (err) {
-      alert(errorMessage(err));
+      setError(errorMessage(err));
     }
   }
 
   return (
     <div className="container page">
-      <h1>Book a shipment</h1>
+      <div className="page-intro">
+        <p className="kicker">New booking</p>
+        <h1>Book a shipment.</h1>
+        <p className="lead">Add parcel, sender, and receiver details. The fixed service price is shown before you submit.</p>
+      </div>
+      {error && <p className="notice notice-error" role="alert">{error}</p>}
       <form className="book-form" onSubmit={handleSubmit}>
         <fieldset className="card form">
-          <legend>Parcel</legend>
-          <label>
-            Service
-            <select name="service_id" value={form.service_id} onChange={handleChange} required>
-              <option value="">Choose a service</option>
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>{s.name} ({s.delivery_days})</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Weight (kg)
-            <input name="weight" type="number" step="0.1" min="0.1" max="70" value={form.weight} onChange={handleChange} required />
-          </label>
-          <label>
-            What is inside?
-            <input name="description" value={form.description} onChange={handleChange} placeholder="e.g. books, clothes, documents" required />
-          </label>
-          <p className="price-preview">
-            Price: <strong>{service ? formatPrice(price) : "choose a service"}</strong>
-          </p>
+          <legend>Parcel details</legend>
+          <label htmlFor="booking-service">Delivery service</label>
+          <select id="booking-service" name="service_id" value={form.service_id} onChange={handleChange} required>
+            <option value="">Choose a service</option>
+            {services.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.delivery_days})</option>)}
+          </select>
+          <label htmlFor="booking-weight">Weight (kg)</label>
+          <input id="booking-weight" name="weight" type="number" step="0.1" min="0.1" max="70" value={form.weight} onChange={handleChange} required />
+          <label htmlFor="booking-description">Parcel contents</label>
+          <input id="booking-description" name="description" value={form.description} onChange={handleChange} placeholder="For example, books or documents" required />
+          <p className="price-preview">Fixed price: <strong>{service ? formatPrice(price) : "choose a service"}</strong></p>
         </fieldset>
 
         <fieldset className="card form">
-          <legend>Sender (pickup)</legend>
-          <label>
-            Name
-            <input name="sender_name" value={form.sender_name} onChange={handleChange} required />
-          </label>
-          <label>
-            Phone
-            <input name="sender_phone" value={form.sender_phone} onChange={handleChange} required />
-          </label>
-          <label>
-            City
-            <input name="from_city" value={form.from_city} onChange={handleChange} placeholder="e.g. New York, USA" required />
-          </label>
-          <label>
-            Pickup address
-            <input name="pickup_address" value={form.pickup_address} onChange={handleChange} required />
-          </label>
+          <legend>Sender and pickup</legend>
+          <label htmlFor="sender-name">Sender name</label>
+          <input id="sender-name" name="sender_name" autoComplete="name" value={form.sender_name} onChange={handleChange} required />
+          <label htmlFor="sender-phone">Sender phone</label>
+          <input id="sender-phone" name="sender_phone" type="tel" autoComplete="tel" value={form.sender_phone} onChange={handleChange} required />
+          <label htmlFor="sender-city">Pickup city</label>
+          <input id="sender-city" name="from_city" value={form.from_city} onChange={handleChange} required />
+          <label htmlFor="pickup-address">Pickup address</label>
+          <input id="pickup-address" name="pickup_address" value={form.pickup_address} onChange={handleChange} required />
         </fieldset>
 
         <fieldset className="card form">
-          <legend>Receiver (delivery)</legend>
-          <label>
-            Name
-            <input name="receiver_name" value={form.receiver_name} onChange={handleChange} required />
-          </label>
-          <label>
-            Phone
-            <input name="receiver_phone" value={form.receiver_phone} onChange={handleChange} required />
-          </label>
-          <label>
-            City (and country if abroad)
-            <input name="to_city" value={form.to_city} onChange={handleChange} placeholder="e.g. London, UK" required />
-          </label>
-          <label>
-            Delivery address
-            <input name="delivery_address" value={form.delivery_address} onChange={handleChange} required />
-          </label>
+          <legend>Receiver and delivery</legend>
+          <label htmlFor="receiver-name">Receiver name</label>
+          <input id="receiver-name" name="receiver_name" value={form.receiver_name} onChange={handleChange} required />
+          <label htmlFor="receiver-phone">Receiver phone</label>
+          <input id="receiver-phone" name="receiver_phone" type="tel" value={form.receiver_phone} onChange={handleChange} required />
+          <label htmlFor="receiver-city">Delivery city</label>
+          <input id="receiver-city" name="to_city" value={form.to_city} onChange={handleChange} required />
+          <label htmlFor="delivery-address">Delivery address</label>
+          <input id="delivery-address" name="delivery_address" value={form.delivery_address} onChange={handleChange} required />
         </fieldset>
 
-        <button className="btn btn-big">Book shipment</button>
+        <div className="section-cta"><button className="btn btn-big" type="submit">Confirm booking</button></div>
       </form>
     </div>
   );

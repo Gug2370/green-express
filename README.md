@@ -16,6 +16,7 @@ green express/
 ├── Analysis/
 ├── Design/
 │   ├── README.md
+│   ├── ER-Diagram.md
 │   └── green-express-wireframe.html
 ├── Implementation/
 │   ├── backend/
@@ -29,6 +30,7 @@ green express/
 │           ├── components/ # Navigation and footer
 │           └── pages/      # Home, tracking, booking, customer, and admin screens
 ├── Planning/
+│   └── Staffing Plan/README.md
 └── README.md
 ```
 

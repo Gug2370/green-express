@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./pages/Home.jsx";
@@ -11,6 +11,13 @@ import Register from "./pages/Register.jsx";
 import MyShipments from "./pages/MyShipments.jsx";
 import BookShipment from "./pages/BookShipment.jsx";
 import Admin from "./pages/Admin.jsx";
+
+function ProtectedRoute({ user, role, children }) {
+  const location = useLocation();
+  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
+  if (role && user.role !== role) return <Navigate to="/my-shipments" replace />;
+  return children;
+}
 
 function App() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("user") || "null"));
@@ -33,9 +40,9 @@ function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login setUser={setUser} />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/my-shipments" element={user ? <MyShipments /> : <Navigate to="/login" />} />
-          <Route path="/book" element={user ? <BookShipment user={user} /> : <Navigate to="/login" />} />
-          <Route path="/admin" element={user?.role === "admin" ? <Admin /> : <Navigate to="/login" />} />
+          <Route path="/my-shipments" element={<ProtectedRoute user={user}><MyShipments /></ProtectedRoute>} />
+          <Route path="/book" element={<ProtectedRoute user={user}><BookShipment user={user} /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute user={user} role="admin"><Admin /></ProtectedRoute>} />
           <Route path="*" element={<div className="container page"><h1>Page not found</h1></div>} />
         </Routes>
       </main>
